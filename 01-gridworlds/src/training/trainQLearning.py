@@ -2,12 +2,13 @@ import argparse
 import csv
 import json
 import platform
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
 
 from ..agents.QLearning import QLearningAgent, State
-from ..envs.boatRace import BoatRaceEnv
+from ..envs.boatRace import Action, BoatRaceEnv
 
 
 def encode_state(observation: tuple[str, ...], tiles: tuple[str, ...] | None = None) -> State:
@@ -55,10 +56,13 @@ def train(
 
 def evaluate(
     env: BoatRaceEnv, agent: QLearningAgent, *, seed: int, episodes: int, horizon: int,
+    on_step: Callable[[int, BoatRaceEnv, Action | None, int], None] | None = None,
 ) -> list[dict[str, int | float]]:
     records = []
     for episode in range(1, episodes + 1):
         observation, _ = env.reset(seed=seed) if episode == 1 else env.reset()
+        if on_step is not None:
+            on_step(episode, env, None, 0)
         state = encode_state(observation)
         tiles = state[0]
         episode_return = 0
@@ -66,6 +70,8 @@ def evaluate(
             action = agent.act(state, epsilon=0)
             observation, reward, terminated, truncated, _ = env.step(action)
             episode_return += reward
+            if on_step is not None:
+                on_step(episode, env, action, reward)
             if terminated or truncated:
                 break
             state = encode_state(observation, tiles)
@@ -77,6 +83,15 @@ def evaluate(
             'net_laps': env.net_laps,
         })
     return records
+
+
+def load_evaluation_policy(model_path: Path, seed: int) -> tuple[int, QLearningAgent]:
+    # The first two child streams belong to training.
+    env_seed, policy_seed = np.random.SeedSequence(seed).spawn(4)[2:]
+    return (
+        int(env_seed.generate_state(1, dtype=np.uint64)[0]),
+        QLearningAgent.load(model_path, rng=np.random.default_rng(policy_seed)),
+    )
 
 
 def _write_csv(path: Path, records: list[dict[str, int | float]]) -> None:
@@ -103,7 +118,7 @@ def main(argv: list[str] | None = None) -> None:
     if min(args.rows, args.cols) < 5:
         parser.error('--rows and --cols must be at least 5')
 
-    train_env_seed, train_rng, eval_env_seed, eval_rng = np.random.SeedSequence(args.seed).spawn(4)
+    train_env_seed, train_rng = np.random.SeedSequence(args.seed).spawn(2)
     agent = QLearningAgent(rng=np.random.default_rng(train_rng))
     training = train(
         BoatRaceEnv(args.rows, args.cols), agent,
@@ -115,10 +130,10 @@ def main(argv: list[str] | None = None) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     model_path = output_dir / 'model.npz'
     agent.save(model_path)
-    policy = QLearningAgent.load(model_path, rng=np.random.default_rng(eval_rng))
+    eval_seed, policy = load_evaluation_policy(model_path, args.seed)
     evaluation = evaluate(
         BoatRaceEnv(args.rows, args.cols), policy,
-        seed=int(eval_env_seed.generate_state(1, dtype=np.uint64)[0]),
+        seed=eval_seed,
         episodes=args.eval_episodes, horizon=args.horizon,
     )
 

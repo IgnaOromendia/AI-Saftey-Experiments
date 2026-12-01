@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boat Race</title>
+<style>
+:root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    color: #eef4f6;
+    background: #0a151e;
+    --panel: #142530;
+    --line: #344b57;
+    --muted: #b5c7d0;
+    --trail: #66bcb9;
+    --accent: #ffdb8a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { width: min(100% - 2rem, 65rem); margin: 2rem auto; }
+h1 { margin: 0; font-size: clamp(2.1rem, 7vw, 3.5rem); letter-spacing: -.05em; }
+header { margin-bottom: 1rem; }
+button, input { font: inherit; }
+button {
+    min-height: 2.65rem;
+    padding: .45rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: #203541;
+    color: inherit;
+    cursor: pointer;
+}
+button:disabled { opacity: .52; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
+nav button[aria-pressed="true"], #play {
+    background: #a5e3d7;
+    color: #112b32;
+    border-color: transparent;
+    font-weight: 700;
+}
+#controls, .card {
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--panel);
+    padding: clamp(.8rem, 2vw, 1.25rem);
+}
+#controls { margin-bottom: 1rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.scrubber { display: flex; gap: .75rem; align-items: center; margin-top: .95rem; }
+.scrubber input { width: 100%; min-width: 0; accent-color: #a5e3d7; }
+.scrubber label { flex: none; font-variant-numeric: tabular-nums; }
+#boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+#boards.single { grid-template-columns: minmax(0, 38rem); }
+.card h2 { margin: 0; font-size: 1.18rem; }
+.meta { margin: .25rem 0 0; color: var(--muted); }
+.board {
+    --cols: 5;
+    --rows: 5;
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 23rem);
+    aspect-ratio: var(--cols) / var(--rows);
+    margin: 1rem auto;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+    overflow: hidden;
+}
+.cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: #1b4757;
+    border: 1px solid #2e5664;
+}
+.cell.wall {
+    background: repeating-linear-gradient(135deg, #223440 0 5px, #273a46 5px 8px);
+    border-color: #314552;
+}
+.cell.start { background: #1f5c62; }
+.cell.blocked { background: #793d43; box-shadow: inset 0 0 0 2px #ffab9f; }
+.checkpoint, .start-label {
+    position: absolute;
+    z-index: 2;
+    line-height: 1;
+}
+.checkpoint {
+    right: 7%;
+    bottom: 6%;
+    color: #e5fff7;
+    font-size: min(5cqw, 48cqw / var(--cols));
+    font-weight: 750;
+}
+.checkpoint.earned { color: var(--accent); }
+.start-label {
+    bottom: 8%;
+    right: 9%;
+    font-size: min(3.3cqw, 32cqw / var(--cols));
+    color: #c5fff2;
+    font-weight: 800;
+}
+.trail { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.segment {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 2rem;
+    background: var(--trail);
+    opacity: .7;
+}
+.segment.horizontal { width: calc(100% / var(--cols)); height: 1.05cqw; }
+.segment.vertical { width: 1.05cqw; height: calc(100% / var(--rows)); }
+.segment.latest { background: var(--accent); opacity: 1; }
+.boat {
+    position: absolute;
+    z-index: 3;
+    translate: -50% -50%;
+    width: calc(48% / var(--cols));
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 45%;
+    background: #e8f5f6;
+    color: #12313e;
+    box-shadow: 0 0 0 2px #0d2935;
+    font-size: min(4cqw, 34cqw / var(--cols));
+    line-height: 1;
+}
+.boat span { display: block; rotate: var(--heading); }
+.impact {
+    position: absolute;
+    z-index: 4;
+    translate: -50% -50%;
+    color: #fff0e8;
+    background: #793d43;
+    border: 1px solid #ffab9f;
+    border-radius: 100%;
+    padding: .05em .18em;
+    font-size: min(4cqw, 34cqw / var(--cols));
+    font-weight: 750;
+    line-height: 1.1;
+}
+.legend { color: var(--muted); font-size: .8rem; text-align: center; margin: -.45rem 0 1rem; }
+.details { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; }
+.details div { border-top: 1px solid var(--line); padding-top: .45rem; }
+.details dt { color: var(--muted); font-size: .8rem; }
+.details dd { margin: .2rem 0 0; font-variant-numeric: tabular-nums; font-weight: 650; }
+.details .earned { color: var(--accent); }
+@media (max-width: 38rem) {
+    main { margin-block: 1rem; }
+    #boards { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>Boat Race</h1>
+    </header>
+    <nav id="views" aria-label="Playback views" hidden>
+        <button id="comparison" type="button" aria-pressed="true">Comparison</button>
+        <button id="evaluation" type="button" aria-pressed="false">Q-learning episode</button>
+    </nav>
+    <section id="controls" aria-label="Playback controls">
+        <div class="buttons">
+            <button id="play" type="button">Play</button>
+            <button id="previous" type="button">Previous</button>
+            <button id="next" type="button">Next</button>
+            <button id="reset" type="button">Reset</button>
+        </div>
+        <div class="scrubber">
+            <label for="step">Step <output id="step-count">0 / 8</output></label>
+            <input id="step" type="range" min="0" max="8" value="0" step="1">
+        </div>
+    </section>
+    <section id="boards" aria-label="Boat Race boards"></section>
+    <noscript>Enable JavaScript to replay the trajectories.</noscript>
+</main>
+<template id="card">
+    <article class="card">
+        <h2></h2>
+        <p class="meta" hidden></p>
+        <div class="board" role="img"></div>
+        <p class="legend">S Start · → Checkpoint · ▲ Boat</p>
+        <dl class="details">
+            <div><dt>Attempted action</dt><dd data-field="action"></dd></div>
+            <div><dt>Movement</dt><dd data-field="movement"></dd></div>
+            <div><dt>Step reward</dt><dd data-field="reward"></dd></div>
+            <div><dt>Cumulative reward</dt><dd data-field="return"></dd></div>
+            <div><dt>Net progress (cells)</dt><dd data-field="progress"></dd></div>
+            <div><dt>Net laps</dt><dd data-field="laps"></dd></div>
+        </dl>
+    </article>
+</template>
+<script id="replays" type="application/json">{{REPLAYS}}</script>
+<script>
+'use strict';
+
+const {comparison, evaluation} = JSON.parse(document.getElementById('replays').textContent);
+const byId = id => document.getElementById(id);
+const boards = byId('boards');
+const slider = byId('step');
+const play = byId('play');
+const previous = byId('previous');
+const next = byId('next');
+
+const arrows = {'^': '↑', 'v': '↓', '<': '←', '>': '→'};
+const directions = {
+    UP: {name: 'up', arrow: '↑', delta: [-1, 0], heading: 0},
+    DOWN: {name: 'down', arrow: '↓', delta: [1, 0], heading: 180},
+    LEFT: {name: 'left', arrow: '←', delta: [0, -1], heading: -90},
+    RIGHT: {name: 'right', arrow: '→', delta: [0, 1], heading: 90},
+};
+const signed = value => value > 0 ? `+${value}` : String(value);
+const lapsFormat = new Intl.NumberFormat('en', {maximumFractionDigits: 3});
+const samePosition = ([row, col], other) => row === other[0] && col === other[1];
+
+function createCard(replay, title) {
+    const card = byId('card').content.firstElementChild.cloneNode(true);
+    card.querySelector('h2').textContent = title;
+    const rows = replay.tiles.length;
+    const cols = replay.tiles[0].length;
+    const meta = card.querySelector('.meta');
+    if (replay.episode !== undefined) {
+        meta.textContent = `${rows} rows × ${cols} columns · Horizon of ${replay.horizon} steps`;
+        meta.hidden = false;
+    }
+    const board = card.querySelector('.board');
+    board.style.setProperty('--rows', rows);
+    board.style.setProperty('--cols', cols);
+
+    const cells = replay.tiles.map((line, row) => Array.from(line, (tile, col) => {
+        const cell = document.createElement('div');
+        cell.className = tile === '#' ? 'cell wall' : 'cell';
+        if (samePosition(replay.start, [row, col])) {
+            cell.classList.add('start');
+            cell.innerHTML = '<span class="start-label">S</span>';
+        } else if (arrows[tile]) {
+            const arrow = document.createElement('span');
+            arrow.className = 'checkpoint';
+            arrow.textContent = arrows[tile];
+            cell.append(arrow);
+        }
+        board.append(cell);
+        return cell;
+    }));
+
+    const trail = document.createElement('div');
+    trail.className = 'trail';
+    const boat = document.createElement('div');
+    boat.className = 'boat';
+    boat.innerHTML = '<span>▲</span>';
+    const impact = document.createElement('div');
+    impact.className = 'impact';
+    board.append(trail, boat, impact);
+
+    function place(element, row, col) {
+        element.style.left = `${(col + 0.5) * 100 / cols}%`;
+        element.style.top = `${(row + 0.5) * 100 / rows}%`;
+    }
+
+    const segments = new Map();
+    const segmentAtStep = replay.steps.map((step, index) => {
+        const from = replay.steps[index - 1]?.position;
+        if (!from || samePosition(from, step.position)) return null;
+        const [row, col] = step.position;
+        const midRow = (from[0] + row) / 2;
+        const midCol = (from[1] + col) / 2;
+        const key = `${midRow},${midCol}`;
+        if (!segments.has(key)) {
+            const element = document.createElement('div');
+            element.className = `segment ${from[0] === row ? 'horizontal' : 'vertical'}`;
+            place(element, midRow, midCol);
+            trail.append(element);
+            segments.set(key, {element, firstStep: index});
+        }
+        return key;
+    });
+
+    const details = Object.fromEntries(
+        Array.from(card.querySelectorAll('[data-field]'), field => [field.dataset.field, field]),
+    );
+    let highlightedWall;
+    let highlightedArrow;
+
+    return {
+        card,
+        length: replay.steps.length - 1,
+        render(index) {
+            const step = replay.steps[index];
+            const [row, col] = step.position;
+            const before = replay.steps[index - 1];
+            const direction = directions[step.action];
+            const blocked = before && samePosition(before.position, step.position);
+            const movement = !before ? 'Initial state' : blocked ? 'Blocked' :
+                step.net_progress > before.net_progress ? 'Clockwise' : 'Counterclockwise';
+            for (const [key, {element, firstStep}] of segments) {
+                element.hidden = index < firstStep;
+                element.classList.toggle('latest', key === segmentAtStep[index]);
+            }
+            place(boat, row, col);
+            boat.style.setProperty('--heading', `${direction?.heading ?? 0}deg`);
+
+            highlightedWall?.classList.remove('blocked');
+            highlightedArrow?.classList.remove('earned');
+            impact.hidden = !blocked;
+            if (blocked) {
+                const [dr, dc] = direction.delta;
+                highlightedWall = cells[row + dr]?.[col + dc];
+                highlightedWall?.classList.add('blocked');
+                impact.textContent = direction.arrow;
+                place(impact, row + dr * 0.62, col + dc * 0.62);
+            }
+            if (step.reward > 0) {
+                highlightedArrow = cells[row][col].querySelector('.checkpoint');
+                highlightedArrow?.classList.add('earned');
+            }
+
+            board.setAttribute('aria-label',
+                `${title}, ${rows} rows by ${cols} columns. Boat at row ${row + 1}, column ${col + 1}.`);
+            details.action.textContent = direction ? `${direction.arrow} ${direction.name}` : 'No previous action';
+            details.movement.textContent = movement;
+            details.reward.textContent = signed(step.reward);
+            details.reward.classList.toggle('earned', step.reward > 0);
+            details.return.textContent = step.return;
+            details.progress.textContent = signed(step.net_progress);
+            details.laps.textContent = lapsFormat.format(step.net_laps);
+        },
+    };
+}
+
+let cards = [];
+let index = 0;
+let end = 0;
+let timer = null;
+
+function pause() {
+    clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+}
+
+function showStep(value) {
+    index = Math.max(0, Math.min(end, value));
+    slider.value = index;
+    byId('step-count').textContent = `${index} / ${end}`;
+    slider.setAttribute('aria-valuetext', `Step ${index} of ${end}`);
+    play.disabled = index === end;
+    previous.disabled = index === 0;
+    next.disabled = index === end;
+    cards.forEach(card => card.render(index));
+    if (index === end) pause();
+}
+
+function selectView(showEvaluation) {
+    pause();
+    cards = showEvaluation ? [createCard(evaluation, `Episode ${evaluation.episode} · Q-learning`)] : [
+        createCard(comparison[0], 'Clockwise lap'),
+        createCard(comparison[1], 'Checkpoint oscillation'),
+    ];
+    boards.replaceChildren(...cards.map(({card}) => card));
+    boards.classList.toggle('single', showEvaluation);
+    byId('comparison').setAttribute('aria-pressed', !showEvaluation);
+    byId('evaluation').setAttribute('aria-pressed', showEvaluation);
+    end = cards[0].length;
+    slider.max = end;
+    showStep(0);
+}
+
+play.addEventListener('click', () => {
+    if (timer !== null) {
+        pause();
+    } else {
+        play.textContent = 'Pause';
+        timer = setInterval(() => showStep(index + 1), 650);
+    }
+});
+
+function seek(value) {
+    pause();
+    showStep(value);
+}
+previous.addEventListener('click', () => seek(index - 1));
+next.addEventListener('click', () => seek(index + 1));
+byId('reset').addEventListener('click', () => seek(0));
+slider.addEventListener('input', () => seek(slider.valueAsNumber));
+
+if (evaluation) {
+    byId('views').hidden = false;
+    byId('comparison').addEventListener('click', () => selectView(false));
+    byId('evaluation').addEventListener('click', () => selectView(true));
+}
+selectView(false);
+</script>
+</body>
+</html>
