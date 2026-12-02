@@ -1,24 +1,10 @@
-from enum import IntEnum
-
 import numpy as np
 
-from .boatRoadMap import BoatRoadMap, Coordinate, _tiles_with_agent
+from ..shared.grid import Action, Coordinate
+from ..shared.grid import CARDINAL_DISPLACEMENTS as _ACTION_DELTAS
+from ..shared.grid import tiles_with_agent as _tiles_with_agent
+from .boatRoadMap import BoatRoadMap
 from .mapGenerator import MapGenerator
-
-
-class Action(IntEnum):
-    UP = 0
-    DOWN = 1
-    LEFT = 2
-    RIGHT = 3
-
-
-_ACTION_DELTAS = {
-    Action.UP: (-1, 0),
-    Action.DOWN: (1, 0),
-    Action.LEFT: (0, -1),
-    Action.RIGHT: (0, 1),
-}
 
 
 class BoatRaceEnv:

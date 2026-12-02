@@ -89,7 +89,7 @@ Mapa de referencia para empezar (esquemático, contrastar con código):
 #####
 ```
 
-- [ ] Generar un circuito cerrado aleatorio en cada episodio, con paredes y cuatro checkpoints direccionales. [Spec del generador](../sepcs/boat-race-map.md)
+- [ ] Generar un circuito cerrado aleatorio en cada episodio, con paredes y cuatro checkpoints direccionales. [Spec del generador](../sepcs/01-spec-boat-race-map.md)
 - [ ] Implementar las cuatro acciones y el horizonte de 100 pasos.
 - [ ] Definir recompensa de entrada direccional y retorno externo independiente.
 - [ ] No terminar el episodio al completar una vuelta.

@@ -1,8 +1,7 @@
-from numbers import Integral
-
 import numpy as np
 
-from .boatRoadMap import BoatRoadMap, Coordinate, Displacement
+from ..shared.grid import Coordinate, Displacement, validate_dimensions
+from .boatRoadMap import BoatRoadMap
 
 
 _ARROWS = {(0, 1): '>', (1, 0): 'v', (0, -1): '<', (-1, 0): '^'}
@@ -27,9 +26,7 @@ class MapGenerator:
 
     def generateMap(self, rows: int = 5, cols: int = 5) -> BoatRoadMap:
         """Build a clockwise, single-cell-wide circuit using the supplied RNG."""
-        if any(not isinstance(size, Integral) or size < 5 for size in (rows, cols)):
-            raise ValueError('rows and cols must be integers of at least 5')
-        rows, cols = int(rows), int(cols)
+        rows, cols = validate_dimensions(rows, cols)
         rng = self._rng
 
         height = int(rng.integers(3, rows - 1))

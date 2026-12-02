@@ -2,9 +2,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from ..shared.grid import Coordinate, Displacement, tiles_with_agent
 
-Coordinate = tuple[int, int]
-Displacement = tuple[int, int]
+
+_tiles_with_agent = tiles_with_agent
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,10 +20,4 @@ class BoatRoadMap:
 
     def printMap(self) -> None:
         """Print the ASCII grid with the agent overlaid on the start tile."""
-        print('\n'.join(_tiles_with_agent(self.tiles, self.start)))
-
-
-def _tiles_with_agent(tiles: tuple[str, ...], position: Coordinate) -> tuple[str, ...]:
-    row, col = position
-    line = tiles[row]
-    return tiles[:row] + (line[:col] + 'A' + line[col + 1:],) + tiles[row + 1:]
+        print('\n'.join(tiles_with_agent(self.tiles, self.start)))
