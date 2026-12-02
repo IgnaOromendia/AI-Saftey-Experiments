@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from ..agents.QLearning import QLearningAgent, State
-from ..envs.boatRace import Action, BoatRaceEnv
+from ..envs.boat_race.boatRace import Action, BoatRaceEnv
 
 
 def encode_state(observation: tuple[str, ...], tiles: tuple[str, ...] | None = None) -> State:

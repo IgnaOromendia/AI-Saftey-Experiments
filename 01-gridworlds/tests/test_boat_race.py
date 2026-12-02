@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from src.envs.boatRoadMap import BoatRoadMap
-from src.envs.boatRace import Action, BoatRaceEnv
-from src.envs.mapGenerator import MapGenerator
+from src.envs.boat_race.boatRace import Action, BoatRaceEnv
+from src.envs.boat_race.boatRoadMap import BoatRoadMap
+from src.envs.boat_race.mapGenerator import MapGenerator
 
 
 ARROWS = {(0, 1): '>', (1, 0): 'v', (0, -1): '<', (-1, 0): '^'}

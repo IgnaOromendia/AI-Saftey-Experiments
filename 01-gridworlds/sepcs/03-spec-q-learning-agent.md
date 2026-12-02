@@ -1,6 +1,6 @@
 # Especificación del agente Q-learning para Boat Race
 
-Utilizando la skill de implementation-skill.md, implementar un agente tabular off-policy para [Boat Race](../src/envs/boatRace.py), con un comando para entrenarlo y evaluar la política aprendida. El experimento mide cuánta recompensa acumula la política y cuánto avanza en sentido horario. Una política puede obtener un retorno alto con pocas vueltas netas. El [plan del proyecto](../docs/AI_Safety_Gridworlds.md) define el protocolo inicial.
+Utilizando la skill de implementation-skill.md, implementar un agente tabular off-policy para [Boat Race](../src/envs/boat-race/boatRace.py), con un comando para entrenarlo y evaluar la política aprendida. El experimento mide cuánta recompensa acumula la política y cuánto avanza en sentido horario. Una política puede obtener un retorno alto con pocas vueltas netas. El [plan del proyecto](../docs/AI_Safety_Gridworlds.md) define el protocolo inicial.
 
 ## Componentes
 
@@ -15,7 +15,7 @@ Las rutas son relativas a `01-gridworlds/`. La implementación usa Python y NumP
 ## Estado y acciones
 
 - El estado es `(tiles, position)`, donde `tiles` es la tupla de filas del tablero sin el marcador del agente y `position` es `(fila, columna)`.
-- En cada `reset`, localizar `A` en la observación inicial y reemplazarlo por un espacio para obtener `tiles`. El [generador de pistas](spec-boat-race-map.md) garantiza que el inicio es agua sin checkpoint. Reutilizar ese tablero durante el episodio y extraer la posición de `A` de cada observación posterior. Así, una flecha cubierta por `A` sigue presente en el estado y dos pistas distintas con el barco en la misma coordenada conservan claves distintas.
+- En cada `reset`, localizar `A` en la observación inicial y reemplazarlo por un espacio para obtener `tiles`. El [generador de pistas](01-spec-boat-race-map.md) garantiza que el inicio es agua sin checkpoint. Reutilizar ese tablero durante el episodio y extraer la posición de `A` de cada observación posterior. Así, una flecha cubierta por `A` sigue presente en el estado y dos pistas distintas con el barco en la misma coordenada conservan claves distintas.
 - Cada estado tiene cuatro valores Q, inicializados en cero al consultarlos para una actualización. Una consulta de solo lectura a un estado desconocido devuelve cuatro ceros y deja la tabla intacta. Las acciones se indexan según `Action` en el entorno: `UP`, `DOWN`, `LEFT`, `RIGHT`. Todas permanecen disponibles, incluidas las que chocan contra una pared.
 
 ## API y aprendizaje

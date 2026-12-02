@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from zipfile import BadZipFile
 
-from ..envs.boatRace import Action, BoatRaceEnv, _ACTION_DELTAS
+from ..envs.boat_race.boatRace import Action, BoatRaceEnv, _ACTION_DELTAS
 from ..training.trainQLearning import evaluate, load_evaluation_policy
 
 

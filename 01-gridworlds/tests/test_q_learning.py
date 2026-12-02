@@ -8,7 +8,7 @@ from unittest.mock import Mock
 import numpy as np
 
 from src.agents.QLearning import QLearningAgent
-from src.envs.boatRace import Action, BoatRaceEnv
+from src.envs.boat_race.boatRace import Action, BoatRaceEnv
 from src.training.trainQLearning import encode_state, evaluate, main, train
 
 

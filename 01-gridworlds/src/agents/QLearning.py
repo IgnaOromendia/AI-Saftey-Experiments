@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..envs.boatRace import Action
+from ..envs.boat_race.boatRace import Action
 
 
 State = tuple[tuple[str, ...], tuple[int, int]]

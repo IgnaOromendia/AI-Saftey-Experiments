@@ -11,7 +11,7 @@ from matplotlib.colors import to_rgba
 from matplotlib.figure import Figure
 
 from src.agents.QLearning import QLearningAgent
-from src.envs.boatRace import BoatRaceEnv
+from src.envs.boat_race.boatRace import BoatRaceEnv
 from src.training import boatRaceExperiments as experiment
 from src.training.trainQLearning import train
 

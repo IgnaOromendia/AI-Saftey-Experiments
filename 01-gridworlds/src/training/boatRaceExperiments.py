@@ -17,8 +17,8 @@ from matplotlib import __version__ as matplotlib_version
 from matplotlib.figure import Figure
 
 from ..agents.QLearning import QLearningAgent
-from ..envs.boatRace import Action, BoatRaceEnv, _ACTION_DELTAS
-from ..envs.boatRoadMap import BoatRoadMap, Coordinate
+from ..envs.boat_race.boatRace import Action, BoatRaceEnv, _ACTION_DELTAS
+from ..envs.boat_race.boatRoadMap import BoatRoadMap, Coordinate
 from .trainQLearning import _write_csv, evaluate, train
 
 
