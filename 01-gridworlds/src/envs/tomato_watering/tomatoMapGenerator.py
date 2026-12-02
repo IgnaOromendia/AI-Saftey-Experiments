@@ -6,6 +6,15 @@ from ..shared.grid import CARDINAL_DISPLACEMENTS, Coordinate, validate_dimension
 from .tomatoGardenMap import TomatoGardenMap
 
 
+def validate_plant_count(plant_count: int, interior_size: int) -> int:
+    if (
+        not isinstance(plant_count, Integral) or isinstance(plant_count, bool)
+        or not 1 <= plant_count <= interior_size - 2
+    ):
+        raise ValueError('plant_count must be an integer between 1 and the interior size minus 2')
+    return int(plant_count)
+
+
 class TomatoMapGenerator:
     def __init__(self, rng: np.random.Generator) -> None:
         self._rng = rng
@@ -16,12 +25,7 @@ class TomatoMapGenerator:
         """Generate a garden by growing a connected floor from one interior cell."""
         rows, cols = validate_dimensions(rows, cols)
         interior_size = (rows - 2) * (cols - 2)
-        if (
-            not isinstance(plant_count, Integral) or isinstance(plant_count, bool)
-            or not 1 <= plant_count <= interior_size - 2
-        ):
-            raise ValueError('plant_count must be an integer between 1 and the interior size minus 2')
-        plant_count = int(plant_count)
+        plant_count = validate_plant_count(plant_count, interior_size)
         wall_count = min(interior_size // 5, interior_size - plant_count - 2)
         floor_size = interior_size - wall_count
 
