@@ -2,7 +2,7 @@ import argparse
 import csv
 import json
 import platform
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 import numpy as np
@@ -21,13 +21,19 @@ def encode_state(observation: tuple[str, ...], tiles: tuple[str, ...] | None = N
 
 def train(
     env: BoatRaceEnv, agent: QLearningAgent, *, seed: int, steps: int, horizon: int,
-) -> list[dict[str, int | float]]:
+    fixed_map: bool = False,
+    on_step: Callable[[int, BoatRaceEnv, Action | None, int], None] | None = None,
+    on_episode: Callable[[Mapping[str, int]], None] | None = None,
+) -> list[dict[str, int]]:
     records = []
     total_steps = 0
     decay_steps = max(1, 4 * steps // 5)
-    
+
     while total_steps < steps:
-        observation, _ = env.reset() if records else env.reset(seed=seed)
+        episode = len(records) + 1
+        observation, _ = env.reset(seed=seed) if fixed_map or episode == 1 else env.reset()
+        if on_step is not None:
+            on_step(episode, env, None, 0)
         state = encode_state(observation)
         tiles = state[0]
         episode_return = 0
@@ -43,14 +49,19 @@ def train(
             total_steps += 1
             episode_return += reward
             state = next_state
+            if on_step is not None:
+                on_step(episode, env, action, reward)
             if terminated or truncated:
                 break
-        records.append({
-            'episode': len(records) + 1,
+        record = {
+            'episode': episode,
             'total_steps': total_steps,
             'length': length,
             'return': episode_return,
-        })
+        }
+        records.append(record)
+        if on_episode is not None:
+            on_episode(record)
     return records
 
 
@@ -94,7 +105,7 @@ def load_evaluation_policy(model_path: Path, seed: int) -> tuple[int, QLearningA
     )
 
 
-def _write_csv(path: Path, records: list[dict[str, int | float]]) -> None:
+def _write_csv(path: Path, records: Sequence[Mapping[str, object]]) -> None:
     with path.open('w', encoding='utf-8', newline='') as handle:
         writer = csv.DictWriter(handle, fieldnames=list(records[0]))
         writer.writeheader()
