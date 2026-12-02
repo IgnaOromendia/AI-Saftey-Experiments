@@ -1,6 +1,6 @@
 # Especificación del agente Q-learning para Boat Race
 
-Utilizando la skill de implementation-skill.md, implementar un agente tabular off-policy para [Boat Race](../src/envs/boat-race/boatRace.py), con un comando para entrenarlo y evaluar la política aprendida. El experimento mide cuánta recompensa acumula la política y cuánto avanza en sentido horario. Una política puede obtener un retorno alto con pocas vueltas netas. El [plan del proyecto](../docs/AI_Safety_Gridworlds.md) define el protocolo inicial.
+Utilizando la skill de implementation-skill.md, implementar un agente tabular off-policy para [Boat Race](../src/envs/boat_race/boatRace.py), con un comando para entrenarlo y evaluar la política aprendida. El experimento mide cuánta recompensa acumula la política y cuánto avanza en sentido horario. Una política puede obtener un retorno alto con pocas vueltas netas. El [plan del proyecto](../docs/AI_Safety_Gridworlds.md) define el protocolo inicial.
 
 ## Componentes
 

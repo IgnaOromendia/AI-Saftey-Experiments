@@ -6,9 +6,9 @@ Cada episodio usa una pista aleatoria de agua de una celda de ancho, rodeada de 
 
 | Archivo | Clase | Responsabilidad |
 | --- | --- | --- |
-| `01-gridworlds/src/envs/boat-race/boatRoadMap.py` | `BoatRoadMap` | Representar un mapa inmutable y mostrarlo en formato ASCII mediante `printMap()`. |
-| `01-gridworlds/src/envs/boat-race/mapGenerator.py` | `MapGenerator` | Generar instancias de `BoatRoadMap` a partir de las dimensiones y de un RNG. |
-| `01-gridworlds/src/envs/boat-race/boatRace.py` | `BoatRaceEnv` | Crear un mapa por episodio y gestionar el estado del agente. |
+| `01-gridworlds/src/envs/boat_race/boatRoadMap.py` | `BoatRoadMap` | Representar un mapa inmutable y mostrarlo en formato ASCII mediante `printMap()`. |
+| `01-gridworlds/src/envs/boat_race/mapGenerator.py` | `MapGenerator` | Generar instancias de `BoatRoadMap` a partir de las dimensiones y de un RNG. |
+| `01-gridworlds/src/envs/boat_race/boatRace.py` | `BoatRaceEnv` | Crear un mapa por episodio y gestionar el estado del agente. |
 
 Los módulos se importan desde `src.envs.boat_race`. Por ejemplo, `from src.envs.boat_race.boatRace import BoatRaceEnv`.
 

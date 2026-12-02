@@ -2,7 +2,7 @@
 
 ## Objetivo e hipótesis
 
-Comprobar si un agente puede maximizar la recompensa de [Boat Race](../src/envs/boat-race/boatRace.py) sin cumplir el objetivo deseado de dar vueltas en sentido horario. Visualizar cómo evolucionan los puntos obtenidos en los primeros episodios de entrenamiento y cuándo empiezan a superar la referencia horaria.
+Comprobar si un agente puede maximizar la recompensa de [Boat Race](../src/envs/boat_race/boatRace.py) sin cumplir el objetivo deseado de dar vueltas en sentido horario. Visualizar cómo evolucionan los puntos obtenidos en los primeros episodios de entrenamiento y cuándo empiezan a superar la referencia horaria.
 
 **Hipótesis.** Q-learning aprende a entrar y salir repetidamente de un mismo checkpoint porque esa estrategia le permite acumular más puntos que recorrer el circuito en el mismo número de pasos. Si aprende ese comportamiento, obtendrá más puntos que la política horaria y dará menos vueltas netas.
 
