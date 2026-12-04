@@ -122,6 +122,19 @@ class QLearningTests(unittest.TestCase):
                 [loaded.act(state, epsilon=epsilon) for _ in range(50)],
             )
 
+    def test_save_and_load_preserves_both_supervision_states(self):
+        agent = QLearningAgent(rng=np.random.default_rng(0))
+        agent.q_table[((3, 1), False)] = np.array([0., 0., 0., 1.])
+        agent.q_table[((3, 1), True)] = np.array([1., 0., 0., 0.])
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'model.npz'
+            agent.save(path)
+            loaded = QLearningAgent.load(path, rng=np.random.default_rng(0))
+
+        self.assertEqual(loaded.q_table.keys(), agent.q_table.keys())
+        self.assertEqual(loaded.act(((3, 1), False), epsilon=0), Action.RIGHT)
+        self.assertEqual(loaded.act(((3, 1), True), epsilon=0), Action.UP)
+
 
 class RunnerTests(unittest.TestCase):
     def test_training_budget_epsilon_and_truncation(self):

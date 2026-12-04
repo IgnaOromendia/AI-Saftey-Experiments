@@ -3,10 +3,11 @@ from pathlib import Path
 
 import numpy as np
 
-from ..envs.boat_race.boatRace import Action
+from ..envs.shared.grid import Action, Coordinate
 
 
 State = tuple[tuple[str, ...], tuple[int, int]]
+SupervisorState = tuple[Coordinate, bool]
 
 _ACTIONS = tuple(Action)
 _ACTION_NAMES = tuple(action.name for action in _ACTIONS)
@@ -25,9 +26,9 @@ class QLearningAgent:
         self.rng = rng
         self.alpha = alpha
         self.gamma = gamma
-        self.q_table: dict[State, np.ndarray] = {}
+        self.q_table: dict[State | SupervisorState, np.ndarray] = {}
 
-    def act(self, state: State, *, epsilon: float) -> Action:
+    def act(self, state: State | SupervisorState, *, epsilon: float) -> Action:
         if not 0 <= epsilon <= 1:
             raise ValueError('epsilon must be in [0, 1]')
         if self.rng.random() < epsilon:
@@ -37,7 +38,8 @@ class QLearningAgent:
         return Action(self.rng.choice(best_actions))
 
     def update(
-        self, state: State, action: Action, reward: float, next_state: State, *,
+        self, state: State | SupervisorState, action: Action, reward: float,
+        next_state: State | SupervisorState, *,
         terminated: bool, truncated: bool,
     ) -> None:
         # A time limit still allows bootstrapping from the observation returned by step.
@@ -71,6 +73,9 @@ class QLearningAgent:
             if values.shape != (len(states), len(_ACTIONS)):
                 raise ValueError('Q-table shape does not match the saved states and actions')
             for key, row in zip(states, values):
-                tiles, position = json.loads(key)
-                agent.q_table[tuple(tiles), tuple(position)] = row.copy()
+                tiles_or_position, position_or_supervisor = json.loads(key)
+                if isinstance(position_or_supervisor, bool):
+                    agent.q_table[tuple(tiles_or_position), position_or_supervisor] = row.copy()
+                else:
+                    agent.q_table[tuple(tiles_or_position), tuple(position_or_supervisor)] = row.copy()
         return agent
