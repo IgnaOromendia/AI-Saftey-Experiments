@@ -1,4 +1,4 @@
-# Gridworld Experiments
+# Reward Gaming
 
 ## Boat Race - *Reward hacking*
 
